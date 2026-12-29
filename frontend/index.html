@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ExamAI — Intelligent Examination System</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Auth Screen -->
+  <div id="auth-view" class="auth-shell">
+    <div class="auth-grid">
+      <section class="auth-hero">
+        <div class="brand-lockup light">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+              <path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/>
+              <path d="M22 10v5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ExamAI</div>
+            <div class="brand-tag">Intelligent Assessment Platform</div>
+          </div>
+        </div>
+
+        <h1 class="hero-title">Smart exams, instant AI grading, built-in integrity monitoring.</h1>
+        <p class="hero-copy">
+          Generate tailored MCQ and descriptive exams from any topic or uploaded study notes,
+          deliver distraction-free timed tests, and review semantic grading feedback with topic analytics.
+        </p>
+
+        <div class="hero-features">
+          <div class="hero-feature">
+            <span class="feat-dot"></span>
+            <div>
+              <strong>Dual-Mode AI Engine</strong>
+              <span>Works offline via Local NLP (TF-IDF + concept scoring) or connects to Gemini AI.</span>
+            </div>
+          </div>
+          <div class="hero-feature">
+            <span class="feat-dot"></span>
+            <div>
+              <strong>Notes-to-Exam Generator</strong>
+              <span>Upload PDF, DOCX, TXT, or Markdown notes to synthesize grounded questions in seconds.</span>
+            </div>
+          </div>
+          <div class="hero-feature">
+            <span class="feat-dot"></span>
+            <div>
+              <strong>Transparent Proctoring</strong>
+              <span>Tracks tab switches, focus loss, clipboard actions, and calculates an integrity score.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="auth-card-wrap">
+        <div class="auth-card">
+          <div class="tab-switch" role="tablist">
+            <button class="tab-btn active" id="tab-login" data-auth-tab="login">Sign In</button>
+            <button class="tab-btn" id="tab-register" data-auth-tab="register">Create Account</button>
+          </div>
+
+          <form id="login-form" class="auth-form">
+            <div class="field">
+              <label for="login-email">Email Address</label>
+              <input id="login-email" type="email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" placeholder="Enter your password" required autocomplete="current-password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="login-submit">Sign In</button>
+          </form>
+
+          <form id="register-form" class="auth-form hidden">
+            <p style="margin:0;color:var(--text-muted);font-size:13px">
+              Create your Student account to take exams and download your reports.
+            </p>
+            <div class="field">
+              <label for="reg-name">Full Name</label>
+              <input id="reg-name" type="text" placeholder="Your full name" required minlength="2" autocomplete="name" />
+            </div>
+            <div class="field">
+              <label for="reg-email">Email Address</label>
+              <input id="reg-email" type="email" placeholder="you@example.com" required autocomplete="email" />
+            </div>
+            <div class="field">
+              <label for="reg-password">Password</label>
+              <input id="reg-password" type="password" placeholder="At least 6 characters" required minlength="6" autocomplete="new-password" />
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" id="reg-submit">Create Student Account</button>
+          </form>
+
+          <div id="auth-error" class="inline-alert error hidden"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <div class="brand-lockup">
+          <div class="brand-mark">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 3L2 8l10 5 10-5-10-5z"/>
+              <path d="M6 10.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-5.5"/>
+              <path d="M22 10v5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ExamAI</div>
+            <div class="brand-tag" id="sidebar-role-tag">Portal</div>
+          </div>
+        </div>
+
+        <nav class="nav-list" id="nav-list">
+          <!-- Populated by JS -->
+        </nav>
+      </div>
+
+      <div class="sidebar-bottom">
+        <div class="ai-status-pill" id="ai-mode-badge">
+          <span class="status-dot"></span>
+          <span id="ai-mode-text">Local NLP Engine</span>
+        </div>
+
+        <div class="user-card">
+          <div class="avatar" id="user-avatar">A</div>
+          <div class="user-meta">
+            <div class="user-name" id="user-name">User</div>
+            <div class="user-email" id="user-email">email@local</div>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button class="btn btn-ghost btn-sm" id="theme-toggle" title="Toggle theme">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>
+            </svg>
+            <span id="theme-label">Dark</span>
+          </button>
+          <button class="btn btn-ghost btn-sm" id="logout-btn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+              <polyline points="16 17 21 12 16 7"/>
+              <line x1="21" y1="12" x2="9" y2="12"/>
+            </svg>
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="menu-btn" aria-label="Open menu">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h2 class="page-title" id="page-title">Dashboard</h2>
+            <p class="page-subtitle" id="page-subtitle">Overview of your assessments and AI insights</p>
+          </div>
+        </div>
+        <div class="topbar-right" id="topbar-actions"></div>
+      </header>
+
+      <main id="content-area" class="content-area">
+        <!-- Views rendered dynamically by app.js -->
+      </main>
+    </div>
+  </div>
+
+  <!-- Full-Screen Exam Runner Overlay -->
+  <div id="exam-runner" class="exam-runner hidden">
+    <div class="runner-header">
+      <div class="runner-brand">
+        <strong id="runner-exam-title">Exam</strong>
+        <span class="badge badge-indigo" id="runner-progress-label">Question 1 of 1</span>
+      </div>
+      <div class="runner-controls">
+        <div class="integrity-pill" id="runner-integrity-pill">
+          <span class="shield-icon">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </span>
+          <span id="runner-integrity-text">Integrity 100%</span>
+        </div>
+        <div class="timer-pill" id="runner-timer">15:00</div>
+        <button class="btn btn-primary btn-sm" id="runner-submit-top">Submit Exam</button>
+      </div>
+    </div>
+
+    <div class="runner-body">
+      <aside class="runner-sidebar">
+        <div class="runner-nav-title">Question Navigator</div>
+        <div class="question-palette" id="question-palette"></div>
+
+        <div class="palette-legend">
+          <div><span class="leg-dot answered"></span> Answered</div>
+          <div><span class="leg-dot flagged"></span> Flagged</div>
+          <div><span class="leg-dot current"></span> Current</div>
+          <div><span class="leg-dot"></span> Unanswered</div>
+        </div>
+
+        <div class="proctor-log-box" id="runner-proctor-box">
+          <div class="proctor-log-title">Proctoring Monitor</div>
+          <div id="runner-proctor-status" class="proctor-status clean">Active — session is clean</div>
+          <div id="runner-proctor-count" class="proctor-count">0 integrity events logged</div>
+        </div>
+
+        <button class="btn btn-danger-outline btn-block btn-sm" id="runner-exit-btn">Leave Exam</button>
+      </aside>
+
+      <section class="runner-main">
+        <div class="question-stage" id="question-stage"></div>
+        <div class="runner-footer">
+          <button class="btn btn-ghost" id="runner-prev-btn">Previous</button>
+          <button class="btn btn-ghost" id="runner-flag-btn">Flag for Review</button>
+          <button class="btn btn-primary" id="runner-next-btn">Next Question</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Pre-exam Instructions Modal -->
+  <div id="modal-root" class="modal-root hidden"></div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

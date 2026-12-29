@@ -1,0 +1,12 @@
+.env
+data/
+*.db
+*.db-shm
+*.db-wal
+.jwt_secret
+__pycache__/
+*.pyc
+.venv/
+venv/
+.qodo/
+.snapshots/
